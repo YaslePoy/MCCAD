@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Text.Json;
+using Avalonia.Controls.Shapes;
 using MCCAD.Models;
 using ReactiveUI;
+using Line = MCCAD.Models.Line;
 
 namespace MCCAD.ViewModels;
 
@@ -17,22 +20,36 @@ public interface IFigureView
     public event ShemeUpdate OnNewSheme;
     PositionVM Position { get; set; }
     public string Name { get; set; }
+    string Save();
+}
+
+public interface IFigureDeserializer
+{
+    bool TryDeserialize(string data, out IFigureView view);
 }
 
 public class LineView : ReactiveObject, IFigureView
 {
     private static int _counter = 1;
 
-    public LineView   () {
+    public LineView()
+    {
         Position = new PositionVM
         {
             Chanded = Rebuild
         };
-        Name = "Line " +  _counter++;
+        Name = "Line " + _counter++;
     }
+
     public event ShemeUpdate OnNewSheme;
-    public PositionVM Position { get; set; } = new ();
+    public PositionVM Position { get; set; }
     public string Name { get; set; }
+
+    public string Save()
+    {
+        var data = new Data() { Angle = Angle, Lenght = lenght, Position = Position, Name = Name };
+        return "line " + JsonSerializer.Serialize(data);
+    }
 
     private double angle = 45;
     private int lenght = 10;
@@ -67,7 +84,32 @@ public class LineView : ReactiveObject, IFigureView
         shape = shape.Select(i => new IntPoint(i.X, -i.Y)).ToList();
         var yMove = shape.Select(p => p.Y).Min();
         shape = shape.Select(p => new IntPoint(p.X, p.Y - yMove)).ToList();
-        OnNewSheme.Invoke(shape, this);
+        OnNewSheme?.Invoke(shape, this);
+    }
+
+    public class Data
+    {
+        public string Name { get; set; }
+        public int Angle { get; set; }
+        public int Lenght { get; set; }
+        public PositionVM Position { get; set; }
+    }
+
+    public class Deserializer : IFigureDeserializer
+    {
+        public bool TryDeserialize(string data, out IFigureView? view)
+        {
+            if (!data.StartsWith("line"))
+            {
+                view = null;
+                return false;
+            }
+
+            var parsed = JsonSerializer.Deserialize<Data>(data.Substring(data.IndexOf(' ') + 1));
+            view = new LineView()
+                { Name = parsed.Name, Lenght = parsed.Lenght, Position = parsed.Position, Angle = parsed.Angle };
+            return true;
+        }
     }
 }
 
@@ -76,20 +118,54 @@ public class PolygonView : ReactiveObject, IFigureView
     public event ShemeUpdate OnNewSheme;
     public PositionVM Position { get; set; }
     public string Name { get; set; }
+
+    public class Data
+    {
+        public string Name { get; set; }
+        public int Corners { get; set; }
+        public int Radius { get; set; }
+        public PositionVM Position { get; set; }
+    }
+
+    public class Deserializer : IFigureDeserializer
+    {
+        public bool TryDeserialize(string data, out IFigureView? view)
+        {
+            if (!data.StartsWith("polygon"))
+            {
+                view = null;
+                return false;
+            }
+
+            var parsed = JsonSerializer.Deserialize<Data>(data.Substring(data.IndexOf(' ') + 1));
+
+            view = new PolygonView()
+                { Name = parsed.Name, radius = parsed.Radius, Position = parsed.Position, corners = parsed.Corners };
+            return true;
+        }
+    }
+
+    public string Save()
+    {
+        var data = new Data { Corners = corners, Radius = Radius, Position = Position, Name = Name };
+        return "polygon " + JsonSerializer.Serialize(data);
+    }
+
     private int corners = 3;
     private int radius = 5;
     private int rotate;
 
     private static int _counter = 1;
 
-    public PolygonView()    {
+    public PolygonView()
+    {
         Position = new PositionVM
         {
             Chanded = Rebuild
         };
-        Name = "Polygon " +  _counter++;
+        Name = "Polygon " + _counter++;
     }
-    
+
     public int Rotate
     {
         get { return rotate; }
@@ -163,7 +239,7 @@ public class PolygonView : ReactiveObject, IFigureView
         //    start = start.Next;
         //}
         //DrawFromTo(vecs.First.Value, vecs.Last.Value);
-        OnNewSheme.Invoke(shape, this);
+        OnNewSheme?.Invoke(shape, this);
     }
 }
 
@@ -240,9 +316,57 @@ public class OvalView : ReactiveObject, IFigureView
         }
     }
 
-    public event ShemeUpdate OnNewSheme;
+    public event ShemeUpdate? OnNewSheme;
     public PositionVM Position { get; set; }
     public string Name { get; set; }
+
+    public class Data
+    {
+        public string Name { get; set; }
+        public int Height { get; set; }
+        public int Width { get; set; }
+        public int Top { get; set; }
+        public int Bottom { get; set; }
+        public int Left { get; set; }
+        public int Right { get; set; }
+        public PositionVM Position { get; set; }
+    }
+
+    public class Deserializer : IFigureDeserializer
+    {
+        public bool TryDeserialize(string data, out IFigureView? view)
+        {
+            if (!data.StartsWith("oval"))
+            {
+                view = null;
+                return false;
+            }
+
+            var parsed = JsonSerializer.Deserialize<Data>(data.Substring(data.IndexOf(' ') + 1));
+            view = new OvalView
+            {
+                Name =  parsed.Name,
+                bottom =  parsed.Bottom,
+                top =   parsed.Top,
+                heigh =   parsed.Height,
+                left =    parsed.Left,
+                right =    parsed.Right,
+                Position = parsed.Position,
+                width =  parsed.Width,
+            };
+            return true;
+        }
+    }
+    
+    public string Save()
+    {
+        var data = new Data
+        {
+            Height = heigh, Width = width, Position = Position, Name = Name, Top = top, Bottom = bottom, Left = left,
+            Right = right
+        };
+        return "oval " + JsonSerializer.Serialize(data);
+    }
 
     public double NormalizedLenth(double x, double y)
     {
@@ -252,15 +376,16 @@ public class OvalView : ReactiveObject, IFigureView
     }
 
     private static int _counter = 1;
-    
+
     public OvalView()
     {
         Position = new PositionVM
         {
             Chanded = Rebuild
         };
-        Name = "Oval "  + _counter++;
+        Name = "Oval " + _counter++;
     }
+
     public void Rebuild()
     {
         int RoundToInt(double value) => (int)Math.Round(value);

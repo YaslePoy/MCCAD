@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:MCCAD.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="MCCAD.Views.DrawingsCollectionView"
+             x:DataType="viewModels:DrawingsCollectionViewModel">
+    <Grid RowDefinitions="Auto * Auto" ColumnDefinitions="* *">
+        <TextBlock Text="{Binding User.Name, StringFormat={}Добро пожаловать {1}}"></TextBlock>
+        <Button Grid.Column="1" Grid.Row="0" HorizontalAlignment="Right" Command="{Binding Exit}">Выйти</Button>
+        <ListBox Margin="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ItemsSource="{Binding Drawings}"
+                 SelectedItem="{Binding SelectedDrawing}"
+                 Grid.Column="0" Grid.Row="1">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold"></TextBlock>
+                        <TextBlock Text="{Binding Size, StringFormat={}{0} кб.}"></TextBlock>
+                        <DockPanel HorizontalAlignment="Stretch" LastChildFill="False">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding LastChange, StringFormat={}Дата последнего изменения: {0}}"
+                                       FontSize="18">
+                            </TextBlock>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Size, StringFormat={}Дата создания: {0}}"
+                                       FontSize="18">
+                            </TextBlock>
+                        </DockPanel>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <ScrollViewer Grid.Row="1" Grid.Column="1">
+            <StackPanel Spacing="10">
+                <TextBlock>Название</TextBlock>
+                <TextBox Text="{Binding SelectedDrawingName, Mode=TwoWay}"></TextBox>
+                <Button Command="{Binding Open}">Открыть</Button>
+                <Button Command="{Binding Save}">Сохранить</Button>
+                <Button Background="OrangeRed" Command="{Binding Delete}">Удалить</Button>
+            </StackPanel>
+        </ScrollViewer>
+        <Button Grid.Row="2" Grid.Column="0" Command="{Binding Create}">Создать чертеж</Button>
+    </Grid>
+</UserControl>

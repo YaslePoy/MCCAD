@@ -4,8 +4,12 @@
     <option name="projectPerEditor">
       <map>
         <entry key="MCCAD/App.axaml" value="MCCAD/MCCAD.csproj" />
+        <entry key="MCCAD/Views/DrawingView.axaml" value="MCCAD/MCCAD.csproj" />
+        <entry key="MCCAD/Views/DrawingsCollectionView.axaml" value="MCCAD/MCCAD.csproj" />
+        <entry key="MCCAD/Views/LoginView.axaml" value="MCCAD/MCCAD.csproj" />
         <entry key="MCCAD/Views/MainWindow.axaml" value="MCCAD/MCCAD.csproj" />
         <entry key="MCCAD/Views/PositiionControl.axaml" value="MCCAD/MCCAD.csproj" />
+        <entry key="MCCAD/Views/TeamsView.axaml" value="MCCAD/MCCAD.csproj" />
       </map>
     </option>
   </component>

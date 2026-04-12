@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:MCCAD.ViewModels"
+             xmlns:views="clr-namespace:MCCAD.Views"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="MCCAD.Views.DrawingView"
+             x:DataType="viewModels:DrawingViewModel">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition />
+            <ColumnDefinition Width="250"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="125" />
+            </Grid.RowDefinitions>
+            <StackPanel Margin="5,5,5,5">
+                <Button Command="{Binding Back}">← Назад</Button>
+                <HyperlinkButton Click="CreateShape" Tag="Ov">Новый элипс</HyperlinkButton>
+                <HyperlinkButton Click="CreateShape" Tag="Pv">Новый многоугольник</HyperlinkButton>
+                <HyperlinkButton Click="CreateShape" Tag="Lv">Новая линия</HyperlinkButton>
+                <Panel Name="ToolsTab" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <ScrollViewer DataContext="{Binding Path=Ov}" IsVisible="False">
+                        <StackPanel>
+                            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Header="Размеры">
+                                <StackPanel>
+                                    <TextBlock Text="Ширина" />
+                                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Slider Minimum="3" Maximum="50" VerticalAlignment="Center"
+                                                Value="{Binding Width}" />
+                                        <TextBox x:Name="WStr" Grid.Column="1" Margin="3" MaxLength="4"
+                                                 Text="{Binding Width}" />
+                                    </Grid>
+                                    <TextBlock Text="Высота" />
+                                    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Slider Minimum="3" Maximum="50" VerticalAlignment="Center"
+                                                Value="{Binding Heigth}" />
+                                        <TextBox x:Name="HStr" Grid.Column="1" Margin="3" MaxLength="4"
+                                                 Text="{Binding Heigth}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+                            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Header="Ограничения">
+                                <DockPanel LastChildFill="False" Name="LimitsDP">
+                                    <StackPanel DockPanel.Dock="Top">
+                                        <Slider Minimum="0" Maximum="{Binding Heigth}" Width="85" Margin="3"
+                                                Value="{Binding TopLimit}" />
+                                        <TextBlock HorizontalAlignment="Center" Name="TopTB"
+                                                   Text="{Binding TopLimit, StringFormat={}от {0}}" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Bottom">
+                                        <Slider Minimum="0" Maximum="{Binding Heigth}" Width="85" Margin="3"
+                                                Value="{Binding BottomLimit}" />
+                                        <TextBlock HorizontalAlignment="Center" Name="BotTB"
+                                                   Text="{Binding BottomLimit, StringFormat={}до {0}}" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Left">
+                                        <Slider Minimum="0" Maximum="{Binding Width}" Width="85" Margin="3"
+                                                Value="{Binding LeftLimit}" />
+                                        <TextBlock HorizontalAlignment="Center" Name="LeftTB"
+                                                   Text="{Binding LeftLimit, StringFormat={}от {0}}" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Width="85">
+                                        <Slider Minimum="0" Maximum="{Binding Width}" Width="85" Margin="3"
+                                                Value="{Binding RightLimit}" />
+                                        <TextBlock HorizontalAlignment="Center" Name="RightTB"
+                                                   Text="{Binding RightLimit, StringFormat={}до {0}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Expander>
+                            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Header="Расположение">
+                                <views:PositionControl DataContext="{Binding Position}" />
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <ScrollViewer Margin="5" DataContext="{Binding Pv}" IsVisible="False">
+                        <StackPanel>
+                            <TextBlock Text="Сторона" />
+                            <Slider Minimum="5" Maximum="100" VerticalAlignment="Center" Value="{Binding Radius}" />
+                            <TextBlock Text="{Binding Radius}" />
+                            <TextBlock Text="Углы" />
+                            <Slider Minimum="3" Maximum="10" VerticalAlignment="Center" Value="{Binding Corners}" />
+                            <TextBlock Text="{Binding Corners}" />
+                            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Header="Расположение">
+                                <views:PositionControl DataContext="{Binding Position}" />
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Margin="5" DataContext="{Binding Lv}" IsVisible="False">
+                        <StackPanel>
+                            <TextBlock>Угол</TextBlock>
+                            <Slider Value="{Binding Angle}" Minimum="0" Maximum="90" />
+                            <TextBlock Text="{Binding Angle}" />
+                            <TextBlock>Длина</TextBlock>
+                            <Slider Value="{Binding Lenght}" Minimum="5" Maximum="90" />
+                            <TextBlock Text="{Binding Lenght}" />
+                            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                      Header="Расположение">
+                                <views:PositionControl DataContext="{Binding Position}" />
+                            </Expander>
+                        </StackPanel>
+                    </StackPanel>
+
+                </Panel>
+
+            </StackPanel>
+            <StackPanel Grid.Row="1" VerticalAlignment="Top">
+                <TextBlock x:Name="CurrentBlock" Margin="5" />
+                <Slider Minimum="50" Maximum="500" TickFrequency="5" ValueChanged="Slider_ValueChanged" Value="100" />
+                <TextBlock x:Name="ScaleTB" />
+                <TextBlock x:Name="TotalTB" Text="0" Margin="5" />
+            </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Column="1" Margin="5,5,5,5" HorizontalScrollBarVisibility="Visible"
+                      VerticalScrollBarVisibility="Visible">
+            <Grid Name="SchemePanel">
+                <Ellipse x:Name="BaseElipse" Stroke="Black" StrokeThickness="10" Height="150" Margin="15" Width="150"
+                         VerticalAlignment="Top" HorizontalAlignment="Left" IsVisible="False" />
+                <Canvas Name="SchemeCanvas" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="15" />
+            </Grid>
+
+        </ScrollViewer>
+        <Grid Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="10"
+              RowDefinitions="Auto * Auto">
+            <TextBlock>Слои</TextBlock>
+            <ListBox Margin="0,5" Grid.Row="1" SelectionChanged="SetupSelected" ItemsSource="{Binding Figures}"
+                     Name="Layers">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="Auto *">
+                            <TextBox Grid.Column="1" Text="{Binding Name}" HorizontalAlignment="Stretch"></TextBox>
+                            <Border Margin="5" Background="OrangeRed" Width="30"></Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button Command="{Binding OnSave}" Grid.Row="2">Сохранить</Button>
+        </Grid>
+    </Grid>
+</UserControl>

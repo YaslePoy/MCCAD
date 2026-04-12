@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using MCCAD.ViewModels;
+using ReactiveUI;
 
 namespace MCCAD;
 
@@ -33,5 +34,20 @@ public class ViewLocator : IDataTemplate
     public bool Match(object? data)
     {
         return data is ViewModelBase;
+    }
+}
+
+public class MainViewLocator : IViewLocator
+{
+    
+    private ViewLocator _locator = new ViewLocator();
+    public IViewFor<TViewModel>? ResolveView<TViewModel>(string? contract = null) where TViewModel : class
+    {
+        return _locator.Build(contract) as IViewFor<TViewModel>;
+    }
+
+    public IViewFor? ResolveView(object? instance, string? contract = null)
+    {
+        return _locator.Build(instance) as IViewFor;
     }
 }

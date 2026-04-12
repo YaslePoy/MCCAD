@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:MCCAD.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="MCCAD.Views.TeamsView"
+             x:DataType="viewModels:TeamsViewModel">
+    <Grid RowDefinitions="35 Auto * Auto">
+        <TextBox Text="{Binding SearchString}" Margin="5" Grid.Row="1" HorizontalAlignment="Stretch"></TextBox>
+        <ListBox Margin="5" ItemsSource="{Binding Teams}" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding MemberCount, StringFormat={}Количество членов: {0}}">
+                        </TextBlock>
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="Bold"></TextBlock>
+                            <TextBlock Text="{Binding CreatedAt, StringFormat={}Создана {0}}"></TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Grid.Row="3">Создать команду</Button>
+    </Grid>
+</UserControl>
